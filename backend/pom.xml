@@ -20,7 +20,7 @@
         <lombok.version>1.18.36</lombok.version>
         <elasticsearch.client.version>8.15.2</elasticsearch.client.version>
         <springdoc.version>2.6.0</springdoc.version>
-        <tika.version>2.9.2</tika.version>
+        <tika.version>4.2.0</tika.version>
     </properties>
 
     <dependencies>
