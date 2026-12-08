@@ -35,6 +35,14 @@ springdoc:
     tags-sorter: alpha
     operations-sorter: alpha
 
+# Elastic Cloud Serverless accepts index and search requests but does not expose
+# the cluster-health API used by Spring Boot's built-in Elasticsearch indicator.
+# Application/API smoke checks verify the actual search path after deployment.
+management:
+  health:
+    elasticsearch:
+      enabled: false
+
 logging:
   level:
     com.jobsearch: DEBUG
