@@ -174,23 +174,6 @@ body {
     border-color: var(--text-muted);
 }
 
-.swagger-link {
-    font-size: 0.82rem;
-    font-family: var(--font-mono);
-    color: var(--text-secondary);
-    text-decoration: none;
-    padding: 8px 14px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-color);
-    background: var(--bg-surface);
-    transition: var(--transition-fast);
-    font-weight: 600;
-}
-.swagger-link:hover {
-    color: var(--text-primary);
-    border-color: var(--text-muted);
-}
-
 /* ==========================================================================
    Buttons
    ========================================================================== */
