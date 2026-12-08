@@ -168,5 +168,33 @@ make clean         # Wipe build directories and temporary files
 
 ---
 
+## ▲ Vercel Deployment
+
+The Vercel deployment uses two container services from `vercel.json`: the NGINX
+frontend and the Spring Boot API. `/api`, `/actuator`, `/swagger-ui`, and
+`/v3/api-docs` are routed to the API; every other route is routed to the
+frontend. Vercel Services is currently a beta feature.
+
+Elasticsearch is stateful and cannot run reliably as a Vercel container. Create
+or use a managed Elasticsearch 8.x deployment (for example, Elastic Cloud),
+then configure these encrypted Vercel environment variables for **Production**
+and **Preview**:
+
+```text
+ELASTICSEARCH_URIS=https://<deployment-endpoint>:443
+ELASTICSEARCH_API_KEY=<Elastic-Cloud-API-key>
+```
+
+The application creates its `jobs_v1` index and `jobs` alias automatically on
+first startup. Do not commit the API key or put it in a local `.env` file.
+
+Connect this GitHub repository to the Vercel project with `main` as the
+production branch. A pull request merge into `main` automatically creates the
+production deployment. The GitHub `Production deployment smoke test` workflow
+runs after Vercel reports a successful deployment and checks both the frontend
+and `/actuator/health` through the public Vercel route.
+
+---
+
 ## 📄 License
 Licensed under the [Apache License, Version 2.0](LICENSE).

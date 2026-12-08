@@ -33,4 +33,6 @@ ENV JAVA_OPTS="-XX:+UseZGC -XX:+ZGenerational -Xms256m -Xmx512m -XX:+ExitOnOutOf
 HEALTHCHECK --interval=20s --timeout=4s --retries=5 --start-period=25s \
   CMD wget -q -O - http://localhost:8090/v3/api-docs > /dev/null || exit 1
 
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+# Vercel injects PORT for container services. Keep 8090 for Docker Compose and
+# local development when the platform variable is absent.
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar --server.port=${PORT:-8090}"]

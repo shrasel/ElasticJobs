@@ -1,0 +1,29 @@
+name: Production deployment smoke test
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.target_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check deployed frontend
+        env:
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.target_url }}
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --retry 6 --retry-all-errors --retry-delay 5 \
+            "$DEPLOYMENT_URL/" | grep -q 'ElasticJobs'
+
+      - name: Check API readiness through Vercel routing
+        env:
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.target_url }}
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --retry 6 --retry-all-errors --retry-delay 5 \
+            "$DEPLOYMENT_URL/actuator/health" | grep -q '"status":"UP"'

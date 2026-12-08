@@ -2,8 +2,13 @@
  * ElasticJobs - Pure Elasticsearch 8.x Frontend
  */
 
-// Smart Base API URL: points to http://localhost:8090 if served from a standalone frontend dev server
-const API_BASE = (window.location.port === '8090') ? window.location.origin : 'http://localhost:8090';
+// Use the same origin in deployed environments. Docker Compose proxies /api to
+// the backend; the Vercel service routes do the same. Retain the direct backend
+// address only when this static app is opened locally without a proxy.
+const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    && !['3000', '80'].includes(window.location.port)
+    ? 'http://localhost:8090'
+    : window.location.origin;
 
 // Application State
 const state = {

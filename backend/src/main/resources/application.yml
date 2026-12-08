@@ -18,6 +18,9 @@ spring:
 
 elasticsearch:
   uris: http://localhost:9200
+  username: ${ELASTICSEARCH_USERNAME:}
+  password: ${ELASTICSEARCH_PASSWORD:}
+  api-key: ${ELASTICSEARCH_API_KEY:}
   index-name: jobs_v1
   index-alias: jobs
 
