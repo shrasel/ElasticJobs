@@ -30,12 +30,12 @@ public class ResumeMatchController {
             @RequestParam(value = "visa_required", required = false) Boolean visaRequired,
             @RequestParam(value = "limit", defaultValue = "20") int limit
     ) throws Exception {
+        validateLimit(limit);
         long start = System.currentTimeMillis();
         List<JobCardDto> jobs = resumeMatchingService.matchResumeToJobs(file, minSalary, visaRequired, limit);
         long tookMs = System.currentTimeMillis() - start;
 
         return ResponseEntity.ok(Map.of(
-                "filename", file.getOriginalFilename(),
                 "took_ms", tookMs,
                 "matches_count", jobs.size(),
                 "jobs", jobs
@@ -50,7 +50,10 @@ public class ResumeMatchController {
             @RequestParam(value = "visa_required", required = false) Boolean visaRequired,
             @RequestParam(value = "limit", defaultValue = "20") int limit
     ) throws IOException {
-        String text = (String) payload.getOrDefault("text", "");
+        validateLimit(limit);
+        Object rawText = payload.get("text");
+        if (!(rawText instanceof String text) || text.isBlank()) throw new IllegalArgumentException("Paste some resume text to find matches.");
+        if (text.length() > 100_000) throw new IllegalArgumentException("Resume text is too long. Use at most 100,000 characters.");
         long start = System.currentTimeMillis();
         List<JobCardDto> jobs = resumeMatchingService.matchTextToJobs(text, minSalary, visaRequired, limit);
         long tookMs = System.currentTimeMillis() - start;
@@ -60,6 +63,10 @@ public class ResumeMatchController {
                 "matches_count", jobs.size(),
                 "jobs", jobs
         ));
+    }
+
+    private void validateLimit(int limit) {
+        if (limit < 1 || limit > 50) throw new IllegalArgumentException("Limit must be between 1 and 50.");
     }
 
     @GetMapping("/{id}/similar")

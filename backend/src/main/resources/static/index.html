@@ -2,29 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ElasticJobs | Modern AI & Vector Job Search</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoleSearch | Job Search Demo</title>
     <meta name="description" content="Job search demo featuring hybrid, semantic vector, geo-radius, and typo-tolerant search.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261229_engine">
-    <style>
-        :root {
-            --bg-base: #f8fafc !important;
-            --bg-surface: #ffffff !important;
-            --bg-surface-elevated: #ffffff !important;
-            --bg-surface-hover: #f1f5f9 !important;
-            --border-color: #e2e8f0 !important;
-            --text-primary: #0f172a !important;
-            --text-secondary: #475569 !important;
-            --primary: #4f46e5 !important;
-        }
-        html, body {
-            background-color: #f8fafc !important;
-            color: #0f172a !important;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css?v=20261229_design2">
 </head>
 <body>
 
@@ -44,13 +28,13 @@
                     </svg>
                 </div>
                 <div class="brand-text">
-                    <span class="brand-name">ElasticJobs</span>
+                    <span class="brand-name">RoleSearch</span>
                     <span class="brand-badge" id="engine-badge" role="status">Search engine · checking</span>
                 </div>
             </div>
 
             <div class="nav-actions">
-                <button id="resume-btn" class="btn btn-secondary" title="Upload Resume for AI Match">
+                <button id="resume-btn" class="btn btn-secondary" title="Find roles using your resume">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                         <polyline points="14 2 14 8 20 8"></polyline>
@@ -59,7 +43,6 @@
                     </svg>
                     <span>Match Resume</span>
                 </button>
-                <a href="/swagger-ui/index.html" target="_blank" class="swagger-link" title="OpenAPI Documentation">API</a>
             </div>
         </div>
     </header>
@@ -69,34 +52,24 @@
         <!-- Hero Search Section -->
         <section class="hero-search">
             <div class="hero-tagline">
-                <h1>Find your next engineering role</h1>
-                <p>Lexical BM25, Typo-Tolerant, Geo-Spatial & HNSW Semantic Vector Search merged via RRF</p>
+                <span class="hero-eyebrow">A SMARTER WAY TO SEARCH</span>
+                <h1>Find work that fits.</h1>
+                <p>Discover your next opportunity with search that understands what you’re looking for.</p>
             </div>
 
-            <section class="engine-info" aria-labelledby="engine-info-title">
-                <div class="engine-info-heading">
-                    <div>
-                        <span class="engine-info-eyebrow">SEARCH ENGINE</span>
-                        <h2 id="engine-info-title">Checking connection…</h2>
-                    </div>
-                    <span class="engine-status" id="engine-status" role="status">Checking</span>
-                </div>
-                <p class="engine-description" id="engine-description">Loading engine details and search features.</p>
-                <ul class="engine-features" id="engine-features" aria-label="Search features"></ul>
-            </section>
 
             <!-- Search Mode Switcher Tabs -->
             <div class="mode-tabs-container">
                 <div class="mode-tabs" role="tablist">
                     <button class="mode-tab active" data-mode="HYBRID" role="tab" aria-selected="true">
                         <span class="mode-indicator"></span>
-                        Hybrid RRF <span class="badge-rec">Rec</span>
+                        Hybrid <span class="badge-rec">Recommended</span>
                     </button>
                     <button class="mode-tab" data-mode="SEMANTIC" role="tab" aria-selected="false">
-                        Semantic AI
+                        Semantic
                     </button>
                     <button class="mode-tab" data-mode="KEYWORD" role="tab" aria-selected="false">
-                        Weighted Keyword
+                        Keyword
                     </button>
                 </div>
             </div>
@@ -108,7 +81,7 @@
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" id="search-input" placeholder="Role, tech stack, 'building mobile apps for hospitals', or 'react OR vue'..." autocomplete="off">
+                    <input type="text" id="search-input" aria-label="Search jobs" placeholder="Search by role, skill, or company" autocomplete="off">
                     <button id="clear-input-btn" class="clear-btn" aria-label="Clear search" style="display: none;">&times;</button>
                     <button id="search-submit-btn" class="btn btn-primary search-action-btn">
                         <span>Search</span>
@@ -127,12 +100,26 @@
 
             <!-- Quick Suggestion Pills -->
             <div class="quick-chips">
-                <span class="chip-label">Try:</span>
-                <button class="chip" data-query="react OR vue -junior" data-mode="KEYWORD">react OR vue -junior</button>
-                <button class="chip" data-query="softwre enginer" data-mode="KEYWORD">softwre enginer (fuzzy)</button>
-                <button class="chip" data-query="building mobile apps for hospitals" data-mode="SEMANTIC">mobile apps for hospitals (AI)</button>
-                <button class="chip" data-query="CPA license audit manager" data-mode="HYBRID">CPA license audit manager (RRF)</button>
+                <span class="chip-label">Try a search</span>
+                <button class="chip" data-query="react OR vue -junior" data-mode="KEYWORD">React or Vue</button>
+                <button class="chip" data-query="softwre enginer" data-mode="KEYWORD">Typo tolerance</button>
+                <button class="chip" data-query="building mobile apps for hospitals" data-mode="SEMANTIC">Healthcare apps</button>
+                <button class="chip" data-query="CPA license audit manager" data-mode="HYBRID">Audit manager</button>
             </div>
+            <details class="engine-info">
+                <summary><span>About this search demo</span><span class="engine-info-toggle">Engine details <span aria-hidden="true">↗</span></span></summary>
+                <div class="engine-info-content" aria-labelledby="engine-info-title">
+                <div class="engine-info-heading">
+                    <div>
+                        <span class="engine-info-eyebrow">SEARCH ENGINE</span>
+                        <h2 id="engine-info-title">Checking connection…</h2>
+                    </div>
+                    <span class="engine-status" id="engine-status" role="status">Checking</span>
+                </div>
+                <p class="engine-description" id="engine-description">Loading engine details and search features.</p>
+                <ul class="engine-features" id="engine-features" aria-label="Search features"></ul>
+                </div>
+            </details>
         </section>
 
         <!-- Search Controls & Mobile Filter Trigger -->
@@ -302,7 +289,7 @@
                         <path d="M8 11h6"></path>
                     </svg>
                     <h3>No matching jobs found</h3>
-                    <p>Try broadening your query, adjusting filters, or switching to Semantic AI search.</p>
+                    <p>Try broadening your query, adjusting filters, or switching to Semantic search.</p>
                     <button id="empty-reset-btn" class="btn btn-primary">Reset Filters</button>
                 </div>
             </section>
@@ -320,33 +307,35 @@
     </div>
 
     <!-- Resume Match Modal -->
-    <div id="resume-modal" class="modal-backdrop" style="display: none;">
+    <div id="resume-modal" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="resume-title">
         <div class="modal-card resume-modal-card">
             <button id="close-resume-modal-btn" class="modal-close" aria-label="Close dialog">&times;</button>
             <div class="modal-header">
-                <h2>AI Resume Matcher</h2>
-                <p>Upload your resume to calculate 384-dim HNSW vector similarity across active job postings.</p>
+                <span class="resume-eyebrow">PERSONALIZED DISCOVERY</span>
+                <h2 id="resume-title">Find roles for your experience.</h2>
+                <p>Share your resume to explore relevant jobs and see which listed skills appear in your profile.</p>
             </div>
             <div class="modal-body">
                 <!-- Dropzone -->
-                <div id="dropzone" class="dropzone">
+                <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose a resume file">
                     <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="17 8 12 3 7 8"></polyline>
                         <line x1="12" y1="3" x2="12" y2="15"></line>
                     </svg>
                     <p><strong>Click to upload</strong> or drag and drop</p>
-                    <span>PDF, DOCX, or TXT file (Max 5MB)</span>
+                    <span>PDF, DOCX, DOC or TXT · up to 4 MB</span>
                     <input type="file" id="resume-file-input" accept=".pdf,.docx,.doc,.txt" style="display: none;">
                 </div>
 
                 <div id="selected-file-info" class="selected-file" style="display: none;">
                     <span id="selected-filename">resume.pdf</span>
-                    <button id="remove-file-btn" class="remove-file">&times;</button>
+                    <button id="remove-file-btn" class="remove-file" aria-label="Remove selected file">&times;</button>
                 </div>
 
                 <!-- Or paste text option -->
                 <div class="or-divider"><span>OR PASTE RESUME TEXT</span></div>
+                <label class="resume-input-label" for="resume-text-input">Your experience and skills</label>
                 <textarea id="resume-text-input" placeholder="Paste your resume summary, tech skills, and work history here..." rows="4"></textarea>
 
                 <div class="resume-constraints">
@@ -356,13 +345,16 @@
                     </label>
                 </div>
 
+                <p class="resume-privacy">Your resume is sent to the server to find matches. Avoid including sensitive personal details.</p>
+                <p id="resume-error" class="resume-error" role="alert" hidden></p>
                 <button id="submit-resume-btn" class="btn btn-primary full-width">
-                    <span>Find Matching Jobs</span>
+                    <span>Find matching roles</span>
                 </button>
 
                 <!-- Resume Results Container -->
                 <div id="resume-results" class="resume-results-container" style="display: none;">
-                    <h4>Top Matches For Your Profile</h4>
+                    <div class="resume-results-heading"><div><span class="resume-eyebrow">YOUR RESULTS</span><h3>Suggested roles</h3></div><span class="resume-results-tag">Exploratory</span></div>
+                    <p class="resume-results-note">Suggestions use text similarity and exact listed-skill mentions. They don’t assess qualifications or guarantee fit.</p>
                     <div id="resume-jobs-list" class="resume-jobs-list"></div>
                 </div>
             </div>
@@ -372,6 +364,6 @@
     <!-- Mobile Drawer Overlay -->
     <div id="drawer-overlay" class="drawer-overlay"></div>
 
-    <script src="app.js?v=20261229_engine"></script>
+    <script src="app.js?v=20261229_design2"></script>
 </body>
 </html>
