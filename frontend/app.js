@@ -1,5 +1,5 @@
 /**
- * ElasticJobs search frontend
+ * RoleSearch frontend
  */
 
 // Use the same origin in deployed environments. Docker Compose proxies /api to
@@ -87,6 +87,8 @@ const resumeVisaCheck = document.getElementById('resume-visa-check');
 const submitResumeBtn = document.getElementById('submit-resume-btn');
 const resumeResults = document.getElementById('resume-results');
 const resumeJobsList = document.getElementById('resume-jobs-list');
+const resumeError = document.getElementById('resume-error');
+let resumeRequestController = null;
 
 // ==========================================================================
 // Initialization & Theme Management (Light Theme Default)
@@ -313,16 +315,21 @@ function setupEventListeners() {
     // Resume Modal Open/Close
     resumeBtn.addEventListener('click', () => {
         resumeModal.style.display = 'flex';
+        closeResumeModalBtn.focus();
     });
-    closeResumeModalBtn.addEventListener('click', () => {
-        resumeModal.style.display = 'none';
-    });
+    closeResumeModalBtn.addEventListener('click', closeResumeModal);
     resumeModal.addEventListener('click', (e) => {
-        if (e.target === resumeModal) resumeModal.style.display = 'none';
+        if (e.target === resumeModal) closeResumeModal();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && resumeModal.style.display === 'flex') closeResumeModal();
     });
 
     // Resume Upload Drag & Drop
     dropzone.addEventListener('click', () => resumeFileInput.click());
+    dropzone.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resumeFileInput.click(); }
+    });
     dropzone.addEventListener('dragover', (e) => {
         e.preventDefault();
         dropzone.classList.add('dragover');
@@ -346,6 +353,8 @@ function setupEventListeners() {
         resumeFileInput.value = '';
         selectedFileInfo.style.display = 'none';
         dropzone.style.display = 'block';
+        resumeTextInput.disabled = false;
+        clearResumeError();
     });
 
     submitResumeBtn.addEventListener('click', submitResumeMatching);
@@ -638,82 +647,118 @@ function renderSimilarJobs(similarJobs) {
 // ==========================================================================
 // Resume Matching Flow
 // ==========================================================================
+function clearResumeError() {
+    resumeError.hidden = true;
+    resumeError.textContent = '';
+}
+
+function showResumeError(message) {
+    resumeError.textContent = message;
+    resumeError.hidden = false;
+}
+
+function closeResumeModal() {
+    if (resumeRequestController) resumeRequestController.abort();
+    resumeModal.style.display = 'none';
+    state.selectedResumeFile = null;
+    resumeFileInput.value = '';
+    resumeTextInput.value = '';
+    resumeTextInput.disabled = false;
+    resumeVisaCheck.checked = false;
+    selectedFileInfo.style.display = 'none';
+    dropzone.style.display = 'block';
+    resumeResults.style.display = 'none';
+    resumeJobsList.replaceChildren();
+    clearResumeError();
+    resumeBtn.focus();
+}
+
 function handleResumeFileSelected(file) {
+    clearResumeError();
+    if (!/\.(pdf|docx|doc|txt)$/i.test(file.name)) {
+        resumeFileInput.value = '';
+        showResumeError('Choose a PDF, DOCX, DOC, or TXT file.');
+        return;
+    }
+    if (file.size === 0 || file.size > 4 * 1024 * 1024) {
+        resumeFileInput.value = '';
+        showResumeError(file.size === 0 ? 'Choose a file that is not empty.' : 'Choose a file no larger than 4 MB.');
+        return;
+    }
     state.selectedResumeFile = file;
     selectedFilename.textContent = file.name;
     selectedFileInfo.style.display = 'flex';
     dropzone.style.display = 'none';
+    resumeTextInput.disabled = true;
 }
 
 async function submitResumeMatching() {
+    clearResumeError();
+    resumeResults.style.display = 'none';
+    resumeJobsList.replaceChildren();
     const textVal = resumeTextInput.value.trim();
     const hasFile = state.selectedResumeFile !== null;
-
-    if (!hasFile && textVal.length === 0) {
-        alert('Please upload a resume file or paste your resume text.');
-        return;
-    }
-
+    if (!hasFile && !textVal) { showResumeError('Upload a resume or paste your experience and skills.'); return; }
+    if (!hasFile && textVal.length > 100000) { showResumeError('Use at most 100,000 characters.'); return; }
     submitResumeBtn.disabled = true;
-    submitResumeBtn.innerHTML = '<span>Vectorizing & Matching...</span>';
-
+    submitResumeBtn.textContent = 'Finding roles…';
+    const controller = new AbortController();
+    resumeRequestController = controller;
     try {
-        let res;
         const visa = resumeVisaCheck.checked ? '&visa_required=true' : '';
-
+        let res;
         if (hasFile) {
             const formData = new FormData();
             formData.append('file', state.selectedResumeFile);
-            res = await fetch(`${API_BASE}/api/v1/jobs/match-resume?limit=10${visa}`, {
-                method: 'POST',
-                body: formData
-            });
+            res = await fetch(`${API_BASE}/api/v1/jobs/match-resume?limit=10${visa}`, {method: 'POST', body: formData, signal: controller.signal});
         } else {
             res = await fetch(`${API_BASE}/api/v1/jobs/match-resume-text?limit=10${visa}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: textVal })
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: textVal}), signal: controller.signal
             });
         }
-
-        if (!res.ok) throw new Error('Resume matching failed');
+        if (!res.ok) {
+            const payload = await res.json().catch(() => ({}));
+            throw new Error(payload.message || (res.status === 413 ? 'Choose a file no larger than 4 MB.' : 'Could not find matches. Please try again.'));
+        }
         const data = await res.json();
-
         renderResumeMatches(data.jobs);
     } catch (err) {
-        alert('Resume match failed: ' + err.message);
+        if (err.name !== 'AbortError') showResumeError(err.message || 'Could not find matches. Please try again.');
     } finally {
+        if (resumeRequestController === controller) resumeRequestController = null;
         submitResumeBtn.disabled = false;
-        submitResumeBtn.innerHTML = '<span>Find Matching Jobs</span>';
+        submitResumeBtn.textContent = 'Find matching roles';
     }
 }
 
 function renderResumeMatches(jobs) {
     resumeResults.style.display = 'block';
-    resumeJobsList.innerHTML = '';
-
+    resumeJobsList.replaceChildren();
     if (!jobs || jobs.length === 0) {
-        resumeJobsList.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">No direct vector matches found.</p>';
+        const empty = document.createElement('p');
+        empty.textContent = 'No roles found. Try a broader resume summary or remove the visa filter.';
+        resumeJobsList.append(empty);
         return;
     }
-
     jobs.forEach(job => {
-        const div = document.createElement('div');
-        div.className = 'similar-job-card';
-        div.innerHTML = `
-            <div>
-                <strong style="color:var(--text-primary); font-size:0.92rem;">${job.title}</strong>
-                <div style="font-size:0.8rem; color:var(--text-secondary);">${job.company?.name} · ${job.location?.city} · ${formatSalary(job.salary)}</div>
-            </div>
-            <span class="score-badge" style="background:var(--accent-emerald-light); color:var(--accent-emerald); border-color:rgba(16,185,129,0.3);">
-                ${(job.score * 100).toFixed(0)}% Match
-            </span>
-        `;
-        div.addEventListener('click', () => {
-            resumeModal.style.display = 'none';
-            openJobModal(job);
-        });
-        resumeJobsList.appendChild(div);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'resume-match-card';
+        const title = document.createElement('strong');
+        title.className = 'resume-match-title';
+        title.textContent = job.title || 'Untitled role';
+        const meta = document.createElement('span');
+        meta.className = 'resume-match-meta';
+        meta.textContent = [job.company?.name, job.location?.city, formatSalary(job.salary)].filter(Boolean).join(' · ');
+        const reason = document.createElement('span');
+        reason.className = 'resume-match-reason';
+        const signals = [];
+        if (job.matched_skills?.length) signals.push(`Skills mentioned: ${job.matched_skills.join(', ')}`);
+        if (job.matched_experience) signals.push(`Level mentioned: ${job.matched_experience.toLowerCase()}`);
+        reason.textContent = signals.length ? signals.join(' · ') : 'Suggested by text similarity; no listed skills detected.';
+        button.append(title, meta, reason);
+        button.addEventListener('click', () => { closeResumeModal(); openJobModal(job); });
+        resumeJobsList.append(button);
     });
 }
 

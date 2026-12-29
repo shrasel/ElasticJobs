@@ -9,13 +9,11 @@ import com.jobsearch.domain.repository.JobElasticsearchRepository;
 import com.jobsearch.web.dto.response.JobCardDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.tika.Tika;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,7 +28,7 @@ public class OpenSearchResumeMatchingService implements ResumeMatchingService {
     private final OpenSearchClient client;
     private final JobElasticsearchRepository jobRepository;
     private final EmbeddingService embeddingService;
-    private final Tika tika = new Tika();
+    private final ResumeDocumentService resumeDocumentService;
 
     @Value("${elasticsearch.index-alias:jobs}")
     private String indexAlias;
@@ -44,18 +42,7 @@ public class OpenSearchResumeMatchingService implements ResumeMatchingService {
             Boolean visaRequired,
             int limit
     ) throws Exception {
-        String parsedText;
-        try (InputStream is = resumeFile.getInputStream()) {
-            parsedText = tika.parseToString(is);
-        }
-
-        if (parsedText == null || parsedText.isBlank()) {
-            log.warn("Resume parsing produced empty text");
-            return Collections.emptyList();
-        }
-
-        log.info("Successfully parsed resume [{}], extracted {} characters of text",
-                resumeFile.getOriginalFilename(), parsedText.length());
+        String parsedText = resumeDocumentService.extractText(resumeFile);
 
         return matchTextToJobs(parsedText, minSalary, visaRequired, limit);
     }
@@ -94,7 +81,7 @@ public class OpenSearchResumeMatchingService implements ResumeMatchingService {
                 JobDocument.class
         );
 
-        return mapHitsToJobCards(response);
+        return ResumeInsights.annotate(mapHitsToJobCards(response), resumeText);
     }
 
     /**

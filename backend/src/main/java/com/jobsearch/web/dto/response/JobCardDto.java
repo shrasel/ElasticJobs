@@ -46,4 +46,12 @@ public class JobCardDto {
     private Instant postedAt;
 
     private Double score;
+
+    @JsonProperty("matched_skills")
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    private List<String> matchedSkills;
+
+    @JsonProperty("matched_experience")
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    private String matchedExperience;
 }

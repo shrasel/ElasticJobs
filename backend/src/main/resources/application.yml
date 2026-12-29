@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: es-job-search-service
+  servlet:
+    multipart:
+      max-file-size: 4MB
+      max-request-size: 5MB
   threads:
     virtual:
       enabled: true
