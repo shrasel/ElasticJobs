@@ -1,0 +1,6 @@
+{$SEARCH_DOMAIN} {
+    basic_auth {
+        {$SEARCH_USERNAME} {$SEARCH_PASSWORD_HASH}
+    }
+    reverse_proxy opensearch:9200
+}

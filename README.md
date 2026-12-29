@@ -198,3 +198,9 @@ and `/actuator/health` through the public Vercel route.
 
 ## 📄 License
 Licensed under the [Apache License, Version 2.0](LICENSE).
+
+### OpenSearch provider (free self-managed alternative)
+
+Set `SEARCH_PROVIDER=opensearch` and configure `OPENSEARCH_URI`, `OPENSEARCH_USERNAME`, and `OPENSEARCH_PASSWORD`. The default remains `elasticsearch`; switching the flag requires a restart or redeployment and does not copy data between indexes. See the [Oracle Always Free deployment guide](docker/opensearch-oracle/README.md).
+
+For local development only, run `docker compose -f docker/opensearch.local.yml up -d`, then start the backend with `SEARCH_PROVIDER=opensearch OPENSEARCH_URI=http://localhost:9201`. This local container disables authentication and binds only to loopback; never expose it to the internet. With the sample jobs loaded, run `python3 backend/src/test/python/search_smoke.py http://localhost:8090`.

@@ -1,8 +1,9 @@
 # ElasticJobs Frontend
 
-A high-performance, mobile-first web interface built for **Pure Elasticsearch 8.x** featuring Hybrid RRF, Semantic Vector similarity, Typo-Tolerant search, and Geo-Radius filtering.
+A high-performance, mobile-first web interface built for **Elasticsearch or OpenSearch** featuring Hybrid RRF, Semantic Vector similarity, Typo-Tolerant search, and Geo-Radius filtering.
 
 ## 🌟 Highlights
+- **Engine details**: Displays the active provider, its server version, connection status, and supported search features.
 - **Design System**: Modern, clean Light Theme with high contrast typography and responsive micro-interactions.
 - **Pure JavaScript & CSS**: Zero heavy runtime frameworks; instant first-contentful paint (<50ms).
 - **Search Integrations**:

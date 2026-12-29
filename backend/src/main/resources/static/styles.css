@@ -1197,3 +1197,23 @@ textarea#resume-text-input:focus {
         padding: 18px;
     }
 }
+
+/* Active search provider */
+.engine-info {
+    margin: 20px auto 24px;
+    padding: 16px 20px;
+    max-width: 800px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    text-align: left;
+}
+.engine-info-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.engine-info-eyebrow { color: var(--text-muted); font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; }
+.engine-info h2 { color: var(--text-primary); font-size: 1rem; line-height: 1.4; }
+.engine-status { color: var(--text-secondary); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.engine-status.is-connected { color: var(--accent-emerald); }
+.engine-description { color: var(--text-secondary); font-size: 0.8rem; margin-top: 6px; }
+.engine-features { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin-top: 12px; }
+.engine-features:empty { display: none; }
+.engine-features li { background: var(--bg-base); border: 1px solid var(--border-color); border-radius: var(--radius-full); color: var(--text-secondary); font-size: 0.7rem; font-weight: 600; padding: 3px 8px; }

@@ -1,5 +1,5 @@
 /**
- * ElasticJobs - Pure Elasticsearch 8.x Frontend
+ * ElasticJobs search frontend
  */
 
 // Use the same origin in deployed environments. Docker Compose proxies /api to
@@ -94,8 +94,40 @@ const resumeJobsList = document.getElementById('resume-jobs-list');
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     setupEventListeners();
+    loadSearchEngine();
     executeSearch(); // Initial load
 });
+
+async function loadSearchEngine() {
+    const badge = document.getElementById('engine-badge');
+    const title = document.getElementById('engine-info-title');
+    const status = document.getElementById('engine-status');
+    const description = document.getElementById('engine-description');
+    const features = document.getElementById('engine-features');
+    try {
+        const response = await fetch(`${API_BASE}/api/v1/search-engine`, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Could not load search engine details');
+        const engine = await response.json();
+        const version = engine.version ? ` ${engine.version}` : '';
+        badge.textContent = `${engine.name}${version}`;
+        title.textContent = `${engine.name}${version}`;
+        status.textContent = engine.connected ? 'Connected' : 'Unavailable';
+        status.classList.toggle('is-connected', engine.connected);
+        description.textContent = engine.connected ? engine.hybridNote : 'The configured search engine is unavailable. Version and search results cannot be verified.';
+        features.replaceChildren();
+        for (const feature of engine.features || []) {
+            const item = document.createElement('li');
+            item.textContent = feature;
+            features.appendChild(item);
+        }
+    } catch (error) {
+        badge.textContent = 'Search engine unavailable';
+        title.textContent = 'Search engine unavailable';
+        status.textContent = 'Unavailable';
+        description.textContent = 'Unable to load engine details. Please try again later.';
+        features.replaceChildren();
+    }
+}
 
 function initTheme() {
     try {
@@ -556,7 +588,7 @@ async function openJobModal(job) {
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
-                Similar Roles (Elasticsearch Vector Match)
+                Similar Roles (Vector Match)
             </h4>
             <div id="modal-similar-list" class="similar-jobs-list">
                 <span style="font-size:0.85rem; color:var(--text-muted);">Finding semantically similar roles...</span>
@@ -623,7 +655,7 @@ async function submitResumeMatching() {
     }
 
     submitResumeBtn.disabled = true;
-    submitResumeBtn.innerHTML = '<span>Vectorizing & Matching with Elasticsearch...</span>';
+    submitResumeBtn.innerHTML = '<span>Vectorizing & Matching...</span>';
 
     try {
         let res;
