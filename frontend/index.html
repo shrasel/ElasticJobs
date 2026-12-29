@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ElasticJobs | Modern AI & Vector Job Search</title>
-    <meta name="description" content="High-performance Job Search Platform powered 100% by Elasticsearch 8.x featuring Hybrid RRF, Semantic Vector, Geo-Radius, and Typo Tolerance.">
+    <meta name="description" content="Job search demo featuring hybrid, semantic vector, geo-radius, and typo-tolerant search.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261020_light_final">
+    <link rel="stylesheet" href="styles.css?v=20261229_engine">
     <style>
         :root {
             --bg-base: #f8fafc !important;
@@ -45,7 +45,7 @@
                 </div>
                 <div class="brand-text">
                     <span class="brand-name">ElasticJobs</span>
-                    <span class="brand-badge">Pure ES 8.x</span>
+                    <span class="brand-badge" id="engine-badge" role="status">Search engine · checking</span>
                 </div>
             </div>
 
@@ -71,6 +71,18 @@
                 <h1>Find your next engineering role</h1>
                 <p>Lexical BM25, Typo-Tolerant, Geo-Spatial & HNSW Semantic Vector Search merged via RRF</p>
             </div>
+
+            <section class="engine-info" aria-labelledby="engine-info-title">
+                <div class="engine-info-heading">
+                    <div>
+                        <span class="engine-info-eyebrow">SEARCH ENGINE</span>
+                        <h2 id="engine-info-title">Checking connection…</h2>
+                    </div>
+                    <span class="engine-status" id="engine-status" role="status">Checking</span>
+                </div>
+                <p class="engine-description" id="engine-description">Loading engine details and search features.</p>
+                <ul class="engine-features" id="engine-features" aria-label="Search features"></ul>
+            </section>
 
             <!-- Search Mode Switcher Tabs -->
             <div class="mode-tabs-container">
@@ -359,6 +371,6 @@
     <!-- Mobile Drawer Overlay -->
     <div id="drawer-overlay" class="drawer-overlay"></div>
 
-    <script src="app.js?v=20261020_light_final"></script>
+    <script src="app.js?v=20261229_engine"></script>
 </body>
 </html>

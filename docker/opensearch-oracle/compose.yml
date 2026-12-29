@@ -1,0 +1,41 @@
+name: elasticjobs-search
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.19.3
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - search-data:/usr/share/opensearch/data
+    networks: [search]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    environment:
+      SEARCH_DOMAIN: ${SEARCH_DOMAIN:?Set SEARCH_DOMAIN in .env}
+      SEARCH_USERNAME: ${SEARCH_USERNAME:?Set SEARCH_USERNAME in .env}
+      SEARCH_PASSWORD_HASH: ${SEARCH_PASSWORD_HASH:?Set SEARCH_PASSWORD_HASH in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [search]
+volumes:
+  search-data:
+  caddy-data:
+  caddy-config:
+networks:
+  search:

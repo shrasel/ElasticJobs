@@ -16,6 +16,14 @@ spring:
           no-store: true
           must-revalidate: true
 
+search:
+  provider: ${SEARCH_PROVIDER:elasticsearch}
+
+opensearch:
+  uri: ${OPENSEARCH_URI:http://localhost:9201}
+  username: ${OPENSEARCH_USERNAME:}
+  password: ${OPENSEARCH_PASSWORD:}
+
 elasticsearch:
   uris: http://localhost:9200
   username: ${ELASTICSEARCH_USERNAME:}

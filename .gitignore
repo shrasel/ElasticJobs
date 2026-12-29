@@ -76,3 +76,6 @@ logs/
 scratch/
 tmp/
 .temp/
+
+# Oracle OpenSearch credentials and deployment configuration
+docker/opensearch-oracle/.env
